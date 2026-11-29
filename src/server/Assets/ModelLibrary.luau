@@ -103,6 +103,18 @@ local function prepare(id: string, info: AssetIds.ModelAsset, loaded: Instance):
 	handle.Parent = model
 	model.PrimaryPart = handle
 
+	-- Points de la traînée d'arme (lus par les effets côté client) :
+	-- base de la lame juste au-dessus de la main, et pointe tout en haut.
+	local height = maxV.Y - minV.Y
+	local trailStart = Instance.new("Attachment")
+	trailStart.Name = "TrailStart"
+	trailStart.Position = Vector3.new(0, math.min(height * 0.15, maxV.Y - gripY), 0)
+	trailStart.Parent = handle
+	local trailEnd = Instance.new("Attachment")
+	trailEnd.Name = "TrailEnd"
+	trailEnd.Position = Vector3.new(0, maxV.Y - gripY, 0)
+	trailEnd.Parent = handle
+
 	for _, part in parts do
 		local weld = Instance.new("WeldConstraint")
 		weld.Part0 = handle
