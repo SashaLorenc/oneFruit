@@ -131,7 +131,7 @@ handlers.Dash = function(ctx, skill)
 
 	root.CFrame = CFrame.lookAt(destination, destination + look)
 	root.AssemblyLinearVelocity = Vector3.zero
-	Fx.All("Dash", { SkillId = skill.Id, From = start, To = destination })
+	Fx.All("Dash", { SkillId = skill.Id, From = start, To = destination, Character = ctx.Character })
 
 	for _, target in targets do
 		Damage.Apply(ctx.Player, target, skill.Damage, {

@@ -21,7 +21,13 @@ le jeu garde l'ancien sabre en blocs : rien ne casse.
    puis clique sur **Install Now**.
 3. Ferme puis rouvre VS Code. Dans le terminal, tape `python --version` : tu dois voir `Python 3.x`.
 
-Aucune autre bibliothèque à installer : le pipeline n'utilise que Python.
+Aucune autre bibliothèque obligatoire. Conseillé sur Windows (évite les soucis de certificats avec un antivirus) :
+
+```
+py -m pip install truststore
+```
+
+> Si `python` n'est pas reconnu, utilise `py` à la place dans toutes les commandes.
 
 ## 2. Créer ta clé Meshy (le générateur 3D)
 
@@ -146,6 +152,7 @@ Tester le pipeline sans clé ni crédit (faux serveurs) : `python -m unittest di
 | Message | Solution |
 |---|---|
 | `python` n'est pas reconnu | Réinstalle Python en cochant **Add python.exe to PATH**, puis rouvre VS Code. |
+| `CERTIFICATE_VERIFY_FAILED` / `certificate has expired` | 1) Vérifie la date et l'heure de Windows (Paramètres > Heure et langue > « Régler l'heure automatiquement » + « Synchroniser maintenant »). 2) Si tu as un antivirus, désactive son « analyse HTTPS » / « Web Shield » le temps du test. 3) Installe l'aide aux certificats : `py -m pip install truststore`, puis relance. |
 | Erreur 401 | La clé est mal copiée : recopie-la en entier dans `.env`, sans espace. |
 | Erreur 402 (Meshy) | Plus de crédits, ou pas d'abonnement payant. |
 | Erreur 403 (Roblox) | La clé n'a pas **Assets** en **Read + Write**, ou l'adresse IP `0.0.0.0/0` manque. |

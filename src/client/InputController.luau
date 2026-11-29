@@ -29,6 +29,11 @@ local comboIndex = 0
 
 local InputController = {}
 
+-- Prévient les effets visuels AVANT la réponse du serveur, pour que ton
+-- personnage réagisse instantanément : ("M1", idArme, numéroDuCoup) ou ("Skill", idCompétence)
+local localAction = Instance.new("BindableEvent")
+InputController.LocalAction = localAction.Event
+
 local function getRoot(): BasePart?
 	local character = player.Character
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -67,6 +72,7 @@ local function tryM1()
 
 	faceAim()
 	CombatRequest:FireServer("M1")
+	localAction:Fire("M1", ClientState.Weapon, comboIndex)
 end
 
 -- Toutes les compétences disponibles avec l'équipement actuel
@@ -95,6 +101,10 @@ local function trySkill(keyName: string)
 			if ClientState.IsReady(skill.Id) then
 				faceAim()
 				CombatRequest:FireServer("Skill", { SkillId = skill.Id, Aim = mouse.Hit.Position })
+				localAction:Fire("Skill", skill.Id)
+				-- Petit verrou local en attendant la vraie recharge envoyée par le serveur
+				-- (évite de rejouer l'animation si on martèle la touche)
+				ClientState.SetCooldown(skill.Id, 0.3)
 			end
 			return
 		end

@@ -142,6 +142,28 @@ class PipelineTest(unittest.TestCase):
         self.assertEqual(pipeline.main(["generate", "Cutlass", "--yes"]), 1)
         self.assertEqual(FakeApis.tasks, {})
 
+    def test_certificate_error_stops_and_explains(self):
+        import ssl
+        import urllib.error
+        calls = []
+
+        def broken(*args, **kwargs):
+            calls.append(1)
+            err = ssl.SSLCertVerificationError(1, "certificate verify failed")
+            err.verify_message = "certificate has expired"
+            raise urllib.error.URLError(err)
+
+        original = pipeline.urllib.request.urlopen
+        pipeline.urllib.request.urlopen = broken
+        try:
+            with self.assertRaises(pipeline.PipelineError) as ctx:
+                pipeline.http("GET", "https://api.meshy.ai/x")
+        finally:
+            pipeline.urllib.request.urlopen = original
+        self.assertEqual(len(calls), 1)  # pas de nouvel essai inutile
+        self.assertIn("certificate has expired", str(ctx.exception))
+        self.assertIn("Date et heure", str(ctx.exception))
+
     def test_group_creator(self):
         env = {"ROBLOX_CREATOR_ID": "55", "ROBLOX_CREATOR_TYPE": "group"}
         self.assertEqual(pipeline.roblox_creator(env), {"groupId": "55"})
