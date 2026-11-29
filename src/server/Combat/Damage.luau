@@ -61,10 +61,14 @@ function Damage.Apply(attacker: Player, target: Target, baseDamage: number, opti
 		end
 	end
 
+	-- Effets visuels (purement cosmétiques, dessinés par chaque client)
 	Fx.All("Hit", {
 		Target = target.Model,
+		Attacker = attacker.Character,
 		Position = if root then root.Position else nil,
 		Amount = amount,
+		Source = opts.Source,
+		Heavy = (opts.Knockback or 0) > 0,
 	})
 	return true
 end
