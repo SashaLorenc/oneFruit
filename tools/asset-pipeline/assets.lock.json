@@ -1,0 +1,11 @@
+{
+  "Cutlass": {
+    "cleanFile": "output/Cutlass.clean.glb",
+    "meshyCredits": 10,
+    "modelFile": "output/Cutlass.glb",
+    "moderation": "Approved",
+    "previewTaskId": "01a22894-e91d-750b-9096-952f71c9fa58",
+    "refineTaskId": "01a22895-972a-7254-bfdc-976c5d3cbc1a",
+    "robloxAssetId": 111785615806078
+  }
+}

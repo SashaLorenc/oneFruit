@@ -11,6 +11,12 @@ export type ModelAsset = {
 }
 
 local AssetIds: { [string]: ModelAsset } = {
+	["Cutlass"] = {
+		AssetId = 111785615806078,
+		Length = 4.6,
+		GripFraction = 0.1,
+		Flip = false,
+	},
 }
 
 return AssetIds
