@@ -1,7 +1,9 @@
 --!strict
 -- Construit le modèle 3D d'une arme et l'attache à la main du personnage.
--- Prototype : les armes sont faites de simples blocs. Plus tard, on remplacera
--- par de vrais modèles 3D rangés dans ReplicatedStorage.
+-- Si un vrai modèle 3D existe (pipeline IA, voir tools/asset-pipeline), il est
+-- utilisé. Sinon, l'arme est construite avec de simples blocs.
+
+local ModelLibrary = require(script.Parent.Parent.Assets.ModelLibrary)
 
 local WeaponVisuals = {}
 
@@ -60,13 +62,16 @@ function WeaponVisuals.Apply(character: Model, visualId: string?)
 	if not visualId then
 		return
 	end
-	local builder = builders[visualId]
 	local hand = findHand(character)
-	if not builder or not hand then
+	if not hand then
 		return
 	end
-
-	local model = builder()
+	local builder = builders[visualId]
+	local model = ModelLibrary.Clone(visualId) or (if builder then builder() else nil)
+	if not model then
+		return
+	end
+	model.Name = VISUAL_NAME
 	local handle = model.PrimaryPart :: BasePart
 	-- Lame pointée vers l'avant, poignée dans la main
 	local offsetY = if hand.Name == "Right Arm" then -1 else -0.2

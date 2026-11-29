@@ -102,6 +102,10 @@ Exemples faciles pour commencer :
 3. Ajoute-la à `STARTER_OWNED` dans `src/server/Equipment/EquipmentService.luau` pour l'avoir au départ.
 4. *(Optionnel)* Ajoute un visuel dans `src/server/Equipment/WeaponVisuals.luau`.
 
+### Créer un modèle 3D par IA
+Le dossier `tools/asset-pipeline` transforme une phrase en modèle 3D dans le jeu (Meshy, puis Roblox).
+Guide pas à pas : [tools/asset-pipeline/README.md](tools/asset-pipeline/README.md).
+
 ---
 
 ## 4. Comment c'est organisé
