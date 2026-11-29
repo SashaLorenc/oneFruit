@@ -4,3 +4,8 @@
 *.rbxlx.lock
 sourcemap.json
 .DS_Store
+
+# Pipeline 3D : clés secrètes et fichiers générés (jamais sur GitHub)
+tools/asset-pipeline/.env
+tools/asset-pipeline/output/
+__pycache__/
