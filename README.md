@@ -135,6 +135,10 @@ Sans réglage, Studio utilise une fausse sauvegarde qui s'efface à la fin du te
 
 **Où changer les chiffres** : tout est dans `src/shared/Balance/` (raretés, emplacements, statistiques, coûts de la forge, butin des mannequins).
 
+### Créer un modèle 3D par IA
+Le dossier `tools/asset-pipeline` transforme une phrase en modèle 3D dans le jeu (Meshy, puis Roblox).
+Guide pas à pas : [tools/asset-pipeline/README.md](tools/asset-pipeline/README.md).
+
 ---
 
 ## 4. Comment c'est organisé
