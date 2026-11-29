@@ -1,0 +1,17 @@
+{
+  "_aide": "Catalogue des modèles 3D à générer. Ajoute une entrée par objet. Voir tools/asset-pipeline/README.md.",
+  "assets": {
+    "Cutlass": {
+      "displayName": "Sabre de mousse",
+      "kind": "Weapon",
+      "prompt": "A single pirate cutlass sword, curved steel blade, brass knuckle-guard, dark wrapped leather grip, stylized low poly game asset, hand painted, the sword stands vertically with the handle at the bottom and the blade pointing up, no background, no character",
+      "texturePrompt": "stylized hand painted pirate cutlass, polished steel blade, brass guard, brown leather grip",
+      "targetPolycount": 4000,
+      "game": {
+        "length": 4.6,
+        "gripFraction": 0.1,
+        "flip": false
+      }
+    }
+  }
+}
