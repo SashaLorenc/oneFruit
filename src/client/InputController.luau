@@ -1,7 +1,8 @@
 --!strict
 -- Contrôles :
 --   Clic gauche (maintenu ou non) : combo d'attaque de l'arme portée
---   1 / 2 : changer d'arme (Poings / Sabre)
+--   1 / 2 : changer d'arme (style de combat / épée portée)
+--   I : ouvrir le sac (voir InventoryUi)
 --   Z, X : compétences du fruit    E : compétence de l'arme
 
 local Players = game:GetService("Players")
@@ -18,7 +19,8 @@ local CombatRequest = ReplicatedStorage:WaitForChild("Remotes"):WaitForChild("Co
 local player = Players.LocalPlayer
 local mouse = player:GetMouse()
 
-local NUMBER_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four }
+local NUMBER_KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two }
+local WEAPON_SLOTS = { "Style", "Sword" } -- touche 1, touche 2
 
 local holdingAttack = false
 local nextM1 = 0
@@ -125,10 +127,10 @@ function InputController.Start()
 
 		local slot = table.find(NUMBER_KEYS, input.KeyCode)
 		if slot then
-			local weaponId = Items.WeaponOrder[slot]
-			if weaponId then
+			local which = WEAPON_SLOTS[slot]
+			if which then
 				comboIndex = 0
-				CombatRequest:FireServer("Equip", weaponId)
+				CombatRequest:FireServer("Equip", which)
 			end
 			return
 		end

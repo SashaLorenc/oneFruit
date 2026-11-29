@@ -1,8 +1,12 @@
 --!strict
 -- Fait apparaître des mannequins d'entraînement qui encaissent les coups
--- et réapparaissent après leur "mort".
+-- et réapparaissent après leur "mort". Celui qui donne le dernier coup
+-- reçoit du butin (or, minerai, parfois une pièce d'équipement).
 
 local Players = game:GetService("Players")
+
+local Loot = require(game:GetService("ReplicatedStorage").Shared.Balance.Loot)
+local InventoryService = require(script.Parent.Parent.Equipment.InventoryService)
 
 local DUMMY_HEALTH = 400
 local RESPAWN_DELAY = 3
@@ -96,6 +100,11 @@ local function spawnDummy(spawnCFrame: CFrame)
 	end)
 
 	humanoid.Died:Connect(function()
+		local killerId = model:GetAttribute("LastAttacker")
+		local killer = if typeof(killerId) == "number" then Players:GetPlayerByUserId(killerId) else nil
+		if killer then
+			InventoryService.GrantLoot(killer, Loot.Dummy)
+		end
 		task.wait(RESPAWN_DELAY)
 		model:Destroy()
 		spawnDummy(spawnCFrame)

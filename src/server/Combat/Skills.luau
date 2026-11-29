@@ -15,6 +15,7 @@ export type Context = {
 	Root: BasePart,
 	Humanoid: Humanoid,
 	Aim: Vector3, -- point visé (déjà validé par CombatService)
+	Category: Items.DamageCategory, -- famille de dégâts (bonus d'équipement)
 }
 
 type Skill = Items.Skill
@@ -85,6 +86,7 @@ handlers.Projectile = function(ctx, skill)
 					Knockback = skill.Knockback,
 					From = at - direction * 2,
 					Source = skill.Id,
+					Category = ctx.Category,
 				})
 			end
 		end
@@ -136,6 +138,7 @@ handlers.Dash = function(ctx, skill)
 			Knockback = skill.Knockback,
 			From = start,
 			Source = skill.Id,
+			Category = ctx.Category,
 		})
 	end
 end
@@ -150,6 +153,7 @@ handlers.Burst = function(ctx, skill)
 			Knockback = skill.Knockback,
 			From = center,
 			Source = skill.Id,
+			Category = ctx.Category,
 		})
 	end
 end

@@ -74,9 +74,10 @@ Ces étapes sont pour **Windows**. Sur Mac, c'est pareil sauf l'étape 1.4 (voir
 | Touche | Action |
 |---|---|
 | Clic gauche (maintenu possible) | Combo de l'arme portée |
-| `1` | Poings |
-| `2` | Sabre de mousse |
-| `E` | Entaille éclair (seulement avec le sabre) |
+| `1` | Style de combat (les gants portés, ou poings nus) |
+| `2` | Épée portée |
+| `E` | Entaille éclair (seulement avec une épée) |
+| `I` | Ouvrir / fermer le sac (ou bouton **Sac** à gauche) |
 | `Z` | Boule de braise (fruit) |
 | `X` | Éruption (fruit) |
 
@@ -96,11 +97,45 @@ Exemples faciles pour commencer :
 - **Rendre le combat plus ou moins rapide** : `src/shared/CombatConfig.luau` (temps de remise à zéro du combo, PvP on/off...).
 - **Changer la vie des mannequins** : `src/server/World/DummyService.luau` (`DUMMY_HEALTH`).
 
-### Ajouter une nouvelle arme
-1. Dans `Items.luau`, copie le bloc `Items.Cutlass = { ... }`, change l'`Id` et les valeurs.
-2. Ajoute son `Id` dans `WeaponOrder` (elle aura la touche suivante : 3, 4...).
-3. Ajoute-la à `STARTER_OWNED` dans `src/server/Equipment/EquipmentService.luau` pour l'avoir au départ.
-4. *(Optionnel)* Ajoute un visuel dans `src/server/Equipment/WeaponVisuals.luau`.
+### Ajouter une nouvelle pièce d'équipement
+Ajoute une ligne dans `src/shared/Balance/Gear.luau`, par exemple :
+```lua
+{ Id = "CoralBlade", Name = "Lame de corail", Slot = "Sword", Power = 1.2, Moveset = "Cutlass", Visual = "Cutlass", Drop = true },
+```
+C'est tout : elle peut tomber des coffres. `Moveset` choisit le jeu de coups (dans `Items.luau`).
+Pour un **nouveau jeu de coups**, copie le bloc `Items.Cutlass = { ... }` dans `Items.luau`.
+
+---
+
+## 3 bis. Le système d'équipement
+
+L'équipement représente la plus grosse part de la puissance (GDD section 8). Tout ce qui suit est **décidé par le serveur** : le client ne peut ni créer d'objet, ni choisir le résultat d'une amélioration.
+
+**Comment tester (dans Studio)**
+1. Lance Play. Tu commences avec un *Sabre rouillé*, des *Bandages de cuir*, 300 or et 30 minerai.
+2. Appuie sur `I` : le sac s'ouvre. Clique sur une pièce pour voir ses statistiques.
+3. Bats un mannequin : tu gagnes de l'or, du minerai, et 35 % de chances d'obtenir une pièce.
+4. Dans Studio seulement, deux boutons **Coffre (test)** et **+Or (test)** donnent du butin tout de suite.
+
+**Ce qui existe**
+- **9 emplacements** : Épée, Arme à feu, Gants, Chapeau, Manteau, Bottes, Bague, Collier, Talisman. L'arme à feu et le talisman affichent « bientôt » (pas encore d'objets).
+- **6 raretés** avec les chances du GDD (Commun 50 % … Mythique 0,2 %). Après 40 coffres sans Légendaire, le suivant en donne un.
+- **Statistique principale** selon l'emplacement, qui grandit avec le niveau d'objet, la rareté et l'amélioration (+5 % par palier).
+- **Affixes** tirés au hasard (0 à 4 selon la rareté) : critique, vol de vie, recharge, PV max, dégâts de fruit, vitesse, gain d'or...
+- **Forge** : amélioration +1 à +10 avec or et minerai. Réussite garantie jusqu'à +5, puis 80 % → 40 %. Un échec ne détruit **jamais** l'objet et ajoute +10 % de chance à l'essai suivant.
+- **Démantèlement** : transforme une pièce inutile en or et minerai (deux clics pour confirmer).
+- **Sauvegarde** avec ProfileStore : tout est gardé entre deux parties.
+
+**Comment l'équipement change le combat** (`server/Combat/Damage.luau`)
+```
+Dégâts = Base × (1 + bonus de la famille) × critique × (1 − réduction de la cible, max 60 %)
+```
+Le sabre profite des *Dégâts de lame*, les poings des *Dégâts de style*, le fruit des *Dégâts de fruit*. Critique de base : 5 % de chance, 150 % des dégâts. Les PV max et la vitesse sont appliqués au personnage, la recharge des compétences est réduite côté serveur.
+
+**Tester la vraie sauvegarde**
+Sans réglage, Studio utilise une fausse sauvegarde qui s'efface à la fin du test (message ProfileStore dans Output, c'est normal). Pour garder tes objets entre deux tests : **File → Publish to Roblox**, puis **Game Settings → Security → Enable Studio Access to API Services**.
+
+**Où changer les chiffres** : tout est dans `src/shared/Balance/` (raretés, emplacements, statistiques, coûts de la forge, butin des mannequins).
 
 ### Créer un modèle 3D par IA
 Le dossier `tools/asset-pipeline` transforme une phrase en modèle 3D dans le jeu (Meshy, puis Roblox).
@@ -113,8 +148,10 @@ Guide pas à pas : [tools/asset-pipeline/README.md](tools/asset-pipeline/README.
 ```
 src/
 ├── shared/                  Lu par le serveur ET le client
-│   ├── Items.luau           Catalogue des armes, fruits et compétences (les chiffres)
-│   └── CombatConfig.luau    Réglages globaux du combat
+│   ├── Items.luau           Jeux de coups des armes, fruits et compétences (les chiffres)
+│   ├── CombatConfig.luau    Réglages globaux du combat
+│   ├── Balance/             Équilibrage de l'équipement : Rarities, Slots, Stats, Gear, Forge, Loot
+│   └── Gear/GearItem        Calcul des statistiques d'une pièce et du total porté
 ├── server/                  Ne tourne QUE sur le serveur (le joueur ne peut pas le modifier)
 │   ├── init.server.luau     Démarre tout
 │   ├── Combat/
@@ -123,9 +160,15 @@ src/
 │   │   ├── Damage           Seul endroit qui enlève de la vie (futur : armure, haki...)
 │   │   ├── Skills           Fonctionnement des compétences (projectile, ruée, explosion)
 │   │   └── Fx               Envoie les effets visuels aux joueurs
+│   ├── Data/
+│   │   └── DataService      Sauvegarde des joueurs (ProfileStore)
 │   ├── Equipment/
-│   │   ├── EquipmentService Ce que chaque joueur possède et porte + ses statistiques
+│   │   ├── EquipmentService Ce que chaque joueur porte + ses statistiques (lu par le combat)
+│   │   ├── InventoryService Sac, butin, équiper, forge, démantèlement (demandes du client)
+│   │   ├── GearFactory      Tirage des raretés et des affixes
 │   │   └── WeaponVisuals    Modèle 3D de l'arme dans la main
+│   ├── Packages/
+│   │   └── ProfileStore     Bibliothèque de sauvegarde (ne pas modifier)
 │   └── World/
 │       └── DummyService     Mannequins d'entraînement
 └── client/                  Tourne sur l'ordinateur du joueur
@@ -144,7 +187,8 @@ src/
     │   ├── CameraShake      Tremblement d'écran et effet de vitesse
     │   └── Sfx              Lecture des sons
     ├── ClientState          Ce que le joueur sait de son équipement
-    └── Hud                  Interface en bas de l'écran
+    ├── Hud                  Interface en bas de l'écran
+    └── InventoryUi          Fenêtre du sac (touche I)
 ```
 
 **Pourquoi c'est découpé comme ça :** le système d'équipement sera très développé. Toutes les statistiques passent par `EquipmentService.GetStats()` et tous les dégâts par `Damage.Apply()`. Ajouter des armures, accessoires ou améliorations se fera là, sans réécrire le combat.
@@ -211,5 +255,6 @@ Les traînées lumineuses se placent toutes seules sur la pièce la plus longue 
 ## 6. Prochaines étapes prévues
 - Remplacer les animations procédurales par des animations faites dans l'éditeur de Studio (facultatif).
 - Contrôles mobile et manette.
-- Plus d'armes, de fruits, et le vrai système d'équipement (armures, accessoires, raretés).
+- Équipement : sets (2 et 4 pièces), effets uniques des Légendaires/Mythiques, reforge, gemmes, fabrication, apparence séparée.
+- Système de niveau du joueur (pour l'instant tout le monde est niveau 1, donc les pièces vont jusqu'au niveau 11).
 - Ennemis avec IA, puis quêtes et île de départ.

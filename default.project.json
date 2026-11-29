@@ -10,7 +10,9 @@
         "$className": "Folder",
         "CombatRequest": { "$className": "RemoteEvent" },
         "CombatFx": { "$className": "RemoteEvent" },
-        "PlayerState": { "$className": "RemoteEvent" }
+        "PlayerState": { "$className": "RemoteEvent" },
+        "InventoryAction": { "$className": "RemoteFunction" },
+        "InventoryState": { "$className": "RemoteEvent" }
       }
     },
     "ServerScriptService": {
