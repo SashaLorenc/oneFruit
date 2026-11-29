@@ -29,6 +29,7 @@ import glob
 import json
 import os
 import shutil
+import ssl
 import subprocess
 import sys
 import time
@@ -45,6 +46,18 @@ ENV_FILE = HERE / ".env"
 OUTPUT_DIR = HERE / "output"
 BLENDER_SCRIPT = HERE / "blender_cleanup.py"
 LUAU_IDS_FILE = REPO / "src" / "shared" / "AssetIds.luau"
+
+# Sur Windows, si le paquet « truststore » est installé (py -m pip install truststore),
+# Python vérifie les certificats HTTPS avec le magasin de Windows lui-même, comme ton
+# navigateur. Utile si un antivirus ou un proxy inspecte les connexions HTTPS.
+# La vérification reste toujours ACTIVE : elle n'est jamais désactivée.
+try:
+    import truststore  # type: ignore
+
+    truststore.inject_into_ssl()
+    TRUSTSTORE = True
+except ImportError:
+    TRUSTSTORE = False
 
 POLL_SECONDS = float(os.environ.get("PIPELINE_POLL_SECONDS", "10"))
 MESHY_TIMEOUT = 30 * 60
@@ -136,6 +149,8 @@ def http(method: str, url: str, headers: dict | None = None, body: bytes | None 
                 continue
             raise PipelineError(explain_http_error(url, err.code, detail)) from None
         except urllib.error.URLError as err:
+            if isinstance(err.reason, ssl.SSLCertVerificationError):
+                raise PipelineError(explain_certificate_error(url, err.reason)) from None
             if attempt < retries:
                 print(f"   ... problème réseau ({err.reason}), nouvel essai dans {delay:.0f} s")
                 time.sleep(delay)
@@ -143,6 +158,21 @@ def http(method: str, url: str, headers: dict | None = None, body: bytes | None 
                 continue
             raise PipelineError(f"Impossible de joindre {url} : {err.reason}. Vérifie ta connexion Internet.") from None
     raise PipelineError(f"Échec de la requête {url}")
+
+
+def explain_certificate_error(url: str, reason: ssl.SSLCertVerificationError) -> str:
+    now = time.strftime("%d/%m/%Y %H:%M")
+    host = url.split("/")[2]
+    text = (f"Connexion sécurisée refusée vers {host} : {reason.verify_message or reason}.\n"
+            f"   Ton ordinateur pense qu'on est le {now}.\n"
+            "   1. Si cette date ou cette heure est fausse : Paramètres Windows > Heure et langue >\n"
+            "      Date et heure > active « Régler l'heure automatiquement » puis « Synchroniser maintenant ».\n"
+            "   2. Si tu as un antivirus (Avast, AVG, Kaspersky, Bitdefender, ESET...) : désactive son\n"
+            "      « analyse HTTPS » / « Web Shield » quelques minutes, ou ajoute Python en exception.\n")
+    if not TRUSTSTORE:
+        text += ("   3. Puis installe l'aide aux certificats Windows et relance :\n"
+                 "      py -m pip install truststore\n")
+    return text + "   Ne désactive jamais la vérification des certificats : elle protège tes clés."
 
 
 def explain_http_error(url: str, code: int, detail: str) -> str:
@@ -471,6 +501,8 @@ def cmd_check(env) -> int:
         present = bool(env.get(key)) and not env.get(key, "").startswith("colle-")
         ok &= present
         print(f"  {'OK ' if present else 'MANQUE'}  {key} ({why})")
+    print(f"  {'OK ' if TRUSTSTORE else '--  '}  certificats Windows (truststore) : "
+          f"{'utilisés' if TRUSTSTORE else 'non installé (facultatif)'}")
     blender = find_blender(env)
     print(f"  {'OK ' if blender else '--  '}  Blender (facultatif) : {blender or 'non trouvé, nettoyage sauté'}")
     if env.get("MESHY_API_KEY"):
