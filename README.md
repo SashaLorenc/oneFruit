@@ -9,7 +9,9 @@ Premier prototype jouable du système de combat. Il contient :
 - **Combat rapide** : être touché **n'annule jamais** ton attaque et ne t'étourdit pas. Tu peux toujours riposter.
 - **Anti-triche** : c'est le serveur qui décide de tout (voir plus bas).
 
-> Les visuels sont volontairement simples (blocs et formes lumineuses). Les vrais modèles 3D, animations et sons viendront ensuite.
+- **Animations et effets « anime »** : chaque coup a sa gestuelle, traînées lumineuses, étincelles, entailles, flammes, ondes de choc, *hit stop*, tremblement d'écran, chiffres de dégâts qui sautent, compteur de combo et sons (voir la section 4 bis).
+
+> Les modèles 3D restent simples (blocs et formes lumineuses) : les vrais modèles viendront ensuite.
 
 ---
 
@@ -129,7 +131,18 @@ src/
 └── client/                  Tourne sur l'ordinateur du joueur
     ├── init.client.luau     Démarre tout
     ├── InputController      Touches et souris
-    ├── FxController         Effets visuels (chiffres de dégâts, explosions...)
+    ├── FxController         Chef d'orchestre des effets (reçoit les messages du serveur)
+    ├── FxConfig             Réglages des effets : couleurs, sons, tremblement, hit stop
+    ├── Anim/
+    │   ├── AnimLibrary      Toutes les poses des coups (le fichier à modifier)
+    │   └── PoseAnimator     Moteur qui fait bouger les articulations
+    ├── Vfx/
+    │   ├── Effects          Particules, ondes de choc, lumières, images rémanentes
+    │   ├── WeaponTrails     Traînées derrière la lame et les poings
+    │   ├── DamageNumbers    Chiffres de dégâts
+    │   ├── ComboCounter     Compteur « 5 COUPS ! »
+    │   ├── CameraShake      Tremblement d'écran et effet de vitesse
+    │   └── Sfx              Lecture des sons
     ├── ClientState          Ce que le joueur sait de son équipement
     └── Hud                  Interface en bas de l'écran
 ```
@@ -146,6 +159,43 @@ src/
 
 ---
 
+## 4 bis. Animations, effets et sons
+
+**Règle d'or : tout ça est cosmétique.** Le serveur décide des dégâts et des zones touchées ; chaque joueur dessine les effets chez lui. Modifier une animation ou un effet ne change jamais l'équilibre du jeu.
+
+- **Ton personnage réagit tout de suite** : l'animation part dès le clic, sans attendre le serveur. Les autres joueurs voient la même animation quand le serveur la leur annonce.
+- **Être touché n'annule toujours pas ton attaque** : la petite réaction quand on prend un coup a une priorité plus basse qu'une attaque. Si tu attaques, ton animation continue.
+
+### Les animations
+Elles sont « procédurales » : le code fait tourner les épaules, coudes, taille... à partir de poses écrites en degrés dans `src/client/Anim/AnimLibrary.luau`. Avantage : ça marche tout de suite, sans rien publier sur Roblox.
+
+Pour changer un coup : ouvre `AnimLibrary.luau`, trouve l'animation (ex. `slashRight`) et change les angles `V(X, Y, Z)` ou les temps `Time`. Les commentaires en haut du fichier expliquent les axes. Les temps de frappe sont calés sur les `Windup` de `Items.luau`.
+
+> Plus tard, si tu crées des animations dans l'**éditeur d'animation de Studio**, elles pourront remplacer celles-ci arme par arme.
+
+### Les réglages rapides (`src/client/FxConfig.luau`)
+| Réglage | Effet |
+|---|---|
+| `ShakeStrength` | Force du tremblement d'écran (0 = désactivé) |
+| `HitStop`, `HitStopHeavy` | Durée du petit gel à l'impact |
+| `Colors` | Couleur des traînées et effets par arme / compétence |
+| `BigHitThreshold` | À partir de combien de dégâts le chiffre devient gros et rouge |
+| `Sounds` | Les sons (voir ci-dessous) |
+
+### Mettre de meilleurs sons
+Pour l'instant, le jeu utilise les quelques sons fournis avec Roblox (impacts, explosion, souffle), en jouant sur leur hauteur. Pour les remplacer :
+1. Dans Studio, ouvre la **Toolbox** (onglet *Home* → *Toolbox*), puis la catégorie **Audio**.
+2. Cherche par exemple `sword swing`, `punch`, `fire whoosh`, `explosion`. Écoute avec le bouton ▶.
+3. Clic droit sur le son → **Copy Asset ID**.
+4. Dans `FxConfig.luau`, remplace l'`Id` du son voulu par `"rbxassetid://LE_NUMÉRO"`.
+
+> Les sons publiés par le compte **Roblox** marchent dans tous les jeux. Un son publié par un autre créateur peut être bloqué : si tu n'entends rien, regarde la fenêtre **Output**.
+
+### Pour les futurs modèles 3D d'armes
+Les traînées lumineuses se placent toutes seules sur la pièce la plus longue (la lame). Pour les contrôler précisément, ajoute dans le modèle de l'arme deux **Attachments** nommés `TrailStart` (base de la lame) et `TrailEnd` (pointe).
+
+---
+
 ## 5. Problèmes fréquents
 
 | Problème | Solution |
@@ -159,7 +209,7 @@ src/
 ---
 
 ## 6. Prochaines étapes prévues
-- Animations des coups (créées dans l'éditeur d'animation de Studio).
+- Remplacer les animations procédurales par des animations faites dans l'éditeur de Studio (facultatif).
 - Contrôles mobile et manette.
 - Plus d'armes, de fruits, et le vrai système d'équipement (armures, accessoires, raretés).
 - Ennemis avec IA, puis quêtes et île de départ.
