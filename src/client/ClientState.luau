@@ -8,8 +8,11 @@ local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local PlayerState = Remotes:WaitForChild("PlayerState") :: RemoteEvent
 
 local ClientState = {
-	Weapon = "Fists",
+	Weapon = "Fists", -- jeu de coups actuel (Items.luau)
 	Fruit = nil :: string?,
+	Active = "Style", -- "Style" (touche 1) ou "Sword" (touche 2)
+	StyleName = "Poings nus", -- nom des gants portés
+	SwordName = nil :: string?, -- nom de l'épée portée (nil = aucune)
 	Cooldowns = {} :: { [string]: number }, -- SkillId -> os.clock() de fin
 }
 
@@ -37,6 +40,13 @@ function ClientState.Start()
 			ClientState.Weapon = data.Weapon
 		end
 		ClientState.Fruit = if typeof(data.Fruit) == "string" then data.Fruit else nil
+		if data.Active == "Style" or data.Active == "Sword" then
+			ClientState.Active = data.Active
+		end
+		if typeof(data.StyleName) == "string" then
+			ClientState.StyleName = data.StyleName
+		end
+		ClientState.SwordName = if typeof(data.SwordName) == "string" then data.SwordName else nil
 		changed:Fire()
 	end)
 end

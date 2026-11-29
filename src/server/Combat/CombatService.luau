@@ -119,6 +119,7 @@ local function handleM1(player: Player, state: CombatState)
 				Knockback = hit.Knockback,
 				From = root.Position,
 				Source = weapon.Id,
+				Category = weapon.Category,
 			})
 		end
 	end)
@@ -140,9 +141,13 @@ local function handleSkill(player: Player, state: CombatState, payload: any)
 	end
 
 	-- La compétence doit appartenir à l'arme portée ou au fruit mangé
-	local skill = Items.FindSkill(EquipmentService.GetWeapon(player), skillId)
-		or Items.FindSkill(EquipmentService.GetFruit(player), skillId)
+	local owner: Items.Item? = EquipmentService.GetWeapon(player)
+	local skill = Items.FindSkill(owner, skillId)
 	if not skill then
+		owner = EquipmentService.GetFruit(player)
+		skill = Items.FindSkill(owner, skillId)
+	end
+	if not skill or not owner then
 		return
 	end
 
@@ -159,9 +164,12 @@ local function handleSkill(player: Player, state: CombatState, payload: any)
 		aimPos = root.Position + (aimPos - root.Position).Unit * CombatConfig.MaxAimDistance
 	end
 
-	state.Cooldowns[skill.Id] = now + skill.Cooldown
+	-- Recharge réduite par l'équipement (affixe "Recharge des compétences")
+	local reduction = EquipmentService.GetStats(player).CooldownReduction or 0
+	local cooldown = skill.Cooldown * (1 - reduction)
+	state.Cooldowns[skill.Id] = now + cooldown
 	state.BusyUntil = now + skill.Windup + 0.1
-	Fx.To(player, "Cooldown", { SkillId = skill.Id, Duration = skill.Cooldown })
+	Fx.To(player, "Cooldown", { SkillId = skill.Id, Duration = cooldown })
 
 	Skills.Run({
 		Player = player,
@@ -169,6 +177,7 @@ local function handleSkill(player: Player, state: CombatState, payload: any)
 		Root = root,
 		Humanoid = humanoid,
 		Aim = aimPos,
+		Category = owner.Category,
 	}, skill)
 end
 
@@ -187,8 +196,9 @@ function CombatService.Start()
 		elseif action == "Skill" then
 			handleSkill(player, state, payload)
 		elseif action == "Equip" then
-			if typeof(payload) == "string" then
-				EquipmentService.EquipWeapon(player, payload)
+			-- Touches 1 / 2 : "Style" (gants / poings) ou "Sword" (épée portée)
+			if payload == "Style" or payload == "Sword" then
+				EquipmentService.SetActive(player, payload)
 				state.ComboIndex = 0
 			end
 		end
