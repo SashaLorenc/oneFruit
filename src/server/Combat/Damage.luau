@@ -100,7 +100,6 @@ function Damage.Apply(attacker: Player, target: Target, baseDamage: number, opti
 		Target = target.Model,
 		Position = if root then root.Position else nil,
 		Amount = amount,
-		Crit = isCrit,
 	})
 	return true
 end

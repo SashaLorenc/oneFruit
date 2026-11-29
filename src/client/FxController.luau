@@ -48,7 +48,7 @@ local function fadeAndDestroy(part: BasePart, duration: number, goal: { [string]
 	Debris:AddItem(part, duration + 0.05)
 end
 
-local function damageNumber(position: Vector3, amount: number, crit: boolean?)
+local function damageNumber(position: Vector3, amount: number)
 	local anchor = fxPart(Vector3.one * 0.1, Color3.new(1, 1, 1))
 	anchor.Transparency = 1
 	anchor.Position = position + Vector3.new(math.random(-10, 10) / 10, 3, math.random(-10, 10) / 10)
@@ -60,14 +60,10 @@ local function damageNumber(position: Vector3, amount: number, crit: boolean?)
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
 	label.BackgroundTransparency = 1
-	label.Text = if crit then `{amount}!` else tostring(amount)
+	label.Text = tostring(amount)
 	label.TextScaled = true
 	label.Font = Enum.Font.GothamBlack
-	-- Coup critique : chiffre orange et plus gros
-	label.TextColor3 = if crit then Color3.fromRGB(255, 120, 40) else Color3.fromRGB(255, 230, 90)
-	if crit then
-		gui.Size = UDim2.fromOffset(140, 56)
-	end
+	label.TextColor3 = Color3.fromRGB(255, 230, 90)
 	label.TextStrokeTransparency = 0
 	label.Parent = gui
 
@@ -106,7 +102,7 @@ end
 
 handlers.Hit = function(data)
 	if typeof(data.Position) == "Vector3" then
-		damageNumber(data.Position, tonumber(data.Amount) or 0, data.Crit == true)
+		damageNumber(data.Position, tonumber(data.Amount) or 0)
 		local spark = fxPart(Vector3.one * 1.2, Color3.fromRGB(255, 240, 200), Enum.PartType.Ball)
 		spark.Position = data.Position
 		fadeAndDestroy(spark, 0.15, { Size = Vector3.one * 3 })
